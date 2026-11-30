@@ -68,14 +68,39 @@ Each skill recomputes the state from them before acting and refuses out-of-order
 
 ## Keeping the merge with a human
 
-The skills never merge, but an instruction is not a guarantee. Two more layers:
+The skills never merge, but each layer below stops something different, and only the
+last one is a hard stop:
 
-1. **Deny merge commands** in the agents' permissions, e.g. with
-   [agents-setup](https://github.com/rlonka/agents-setup) guardrails:
-   `gh pr merge` and `glab mr merge` under `deny`.
-2. **Require an approval** on the server (GitLab approval rules, GitHub branch
-   protection). This is the hard stop: agents run with your token, so they could still
-   reach the merge API directly.
+| Layer | Stops | Doesn't stop |
+|---|---|---|
+| **Skills never merge** | nothing; it's an instruction | an agent that ignores it |
+| **Guardrails**: `gh pr merge` and `glab mr merge` under `deny` in the agents' permissions, e.g. with [agents-setup](https://github.com/rlonka/agents-setup) | the obvious merge command | the merge API: `gh api`, `glab api`, `curl` |
+| **Branch protection**: require an MR, block force pushes and deletions, required status check `check` | direct pushes to `main`, force pushes, merges with red CI | the agent merging a green MR |
+| **A separate identity for the agents** | the agents merging | — |
+
+While the agents use your own `gh`/`glab` login, the server can't tell them from you.
+A required approval doesn't help: you can't approve your own MR, so you either lock
+yourself out or put yourself on the bypass list, and then the agent has the bypass too.
+With no required approval, anyone with write access can merge, agent included
+(`gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge`).
+
+The hard stop is an account for the agents that isn't allowed to merge:
+
+- **GitHub:** a machine user with **Write** access whose token the agents' `gh` logs in
+  with; a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+  on `main` that requires 1 approval and enables *Restrict updates*, with only you
+  (repository admin) on the bypass list. The approval alone isn't enough: once you
+  approve, the machine user could still merge through the API; *Restrict updates* leaves
+  merging to the bypass list.
+- **GitLab:** a bot user with the **Developer** role; a
+  [protected branch](https://docs.gitlab.com/user/project/repository/branches/protected/)
+  with *Allowed to merge: Maintainers* and *Allowed to push and merge: No one* (that
+  setting grants merging on its own, so an existing rule that gives it to Developers
+  would let the bot merge), plus
+  [approval rules](https://docs.gitlab.com/user/project/merge_requests/approvals/rules/).
+
+The cost is a second account and token to manage; in return, "merging stays with a
+human" holds literally.
 
 ## Installation
 
