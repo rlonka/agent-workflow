@@ -67,6 +67,7 @@ Read the failed jobs' logs and decide whether the MR caused the failure.
   suite locally, commit (`fix: <what broke in CI>`), `git push` (no force), post the
   comment below, and go back to step 2.
 - **Caused by the MR** and no attempts left: add `needs-human`, post the comment, and stop.
+  The human records how to go on with `/resume-mr <n>`.
 
 ```markdown
 <!-- agent-ci attempt=<k> max=2 status=failed head=<full sha of the failing head> -->

@@ -47,6 +47,7 @@ each location. For every finding `R<r>.<k>` decide:
 
 If a finding needs a decision only a human can make (requirements, product behaviour),
 don't guess: add the label `needs-human`, say why in the response, and stop after posting.
+The human records the decision with `/resume-mr <n>`; never remove the label yourself.
 
 ## Step 3: Fix
 
