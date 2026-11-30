@@ -16,3 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `resume-mr` skill (alias `wf-resume`): the human's way back into the loop after
   `needs-human`. It records the decision in the MR, raises the round limit when the loop
   hit it, and removes the label; `review-mr` reads the raised limit and the decision.
+
+### Fixed
+
+- README: *Keeping the merge with a human* no longer calls a required approval the hard
+  stop. It says what each layer stops and what it doesn't, and that only a separate
+  identity for the agents keeps them from merging when they use your token.
