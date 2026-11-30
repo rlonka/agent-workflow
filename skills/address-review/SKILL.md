@@ -31,13 +31,18 @@ Stop and tell the user why, without changing anything, if:
 
 1. the MR is not open, or it has the label `needs-human`;
 2. there is no agent review yet (next step: `/review-mr <n>` in another agent);
-3. an `<!-- agent-response round=<r> -->` already exists for that round;
+3. an `<!-- agent-response round=<r> -->` already exists for that round, unless a
+   `<!-- agent-resume ... -->` comment (a human decision recorded by `/resume-mr`) is
+   newer than the latest response: then this run is a follow-up response for round `r`
+   that carries out that decision;
 4. the verdict is `approve` (next step: `/await-ci <n>`).
 
 ## Step 2: Decide per finding
 
 Check out the MR branch and pull. Read the review, the linked issue, and the code at
-each location. For every finding `R<r>.<k>` decide:
+each location. A human decision in an `agent-resume` comment newer than the review is
+binding: apply it to the findings it covers. In a follow-up response, answer only those
+findings. For every other finding `R<r>.<k>` decide:
 
 - **Fix:** the reviewer is right. `blocker` and `should-fix` findings are fixed unless
   you can show they are wrong.
@@ -47,6 +52,7 @@ each location. For every finding `R<r>.<k>` decide:
 
 If a finding needs a decision only a human can make (requirements, product behaviour),
 don't guess: add the label `needs-human`, say why in the response, and stop after posting.
+The human records the decision with `/resume-mr <n>`; never remove the label yourself.
 
 ## Step 3: Fix
 

@@ -12,6 +12,8 @@ PLAN                     IMPLEMENT                 REVIEW LOOP (max 3 rounds)   
   ADRs → docs MR           commit, push,           /address-review !34 ← agent A         green → ready-to-merge
   PRD (optional)           MR "Closes #12"           fix or decline, push                MERGE = HUMAN
   issues                                           limit reached → needs-human
+                                                   /resume-mr !34      ← human decides,
+                                                     loop continues
 ```
 
 ## Skills
@@ -23,6 +25,7 @@ PLAN                     IMPLEMENT                 REVIEW LOOP (max 3 rounds)   
 | [`review-mr`](skills/review-mr/SKILL.md) | `wf-review` | reviewer (agent B) | One review round: spec and standards, findings with IDs and severities, verdict |
 | [`address-review`](skills/address-review/SKILL.md) | `wf-respond` | implementer (agent A) | Fix or decline each finding with a reason, push, respond |
 | [`await-ci`](skills/await-ci/SKILL.md) | `wf-ship` | implementer (agent A) | Wait for the pipeline; green → `ready-to-merge`; red → fix, at most 2 attempts |
+| [`resume-mr`](skills/resume-mr/SKILL.md) | `wf-resume` | you (human) | After `needs-human`: record your decision in the MR, raise the round limit if it was reached, remove the label |
 | [`domain-docs`](skills/domain-docs/SKILL.md) | `wf-domain` | you + any agent | Work on the glossary (`CONTEXT.md`) and ADRs without planning issues |
 
 The `wf-*` aliases name the skills by workflow phase; each one just follows the skill it
@@ -47,7 +50,7 @@ depends on an agent remembering where it was.
   code, use the glossary's terms, and call out anything that contradicts an ADR."
 - **Labels:** `ready-for-agent` (issue ready), `prd` (PRD issue), `agent-approved`
   (review passed), `ready-to-merge` (CI green), `needs-human` (limit reached or a decision
-  only a human can make; all skills stop).
+  only a human can make; all skills stop until you run `/resume-mr`).
 
 ## State: kept in the MR, not in the agent
 
@@ -57,6 +60,7 @@ depends on an agent remembering where it was.
 | Review comment | `<!-- agent-review round=1 max=3 verdict=changes-requested reviewer=codex head=<sha> -->` | `review-mr` |
 | Response comment | `<!-- agent-response round=1 head=<sha> -->` | `address-review` |
 | CI comment | `<!-- agent-ci attempt=1 max=2 status=failed head=<sha> -->` | `await-ci` |
+| Resume comment | `<!-- agent-resume max=4 head=<sha> -->` (overrides `max-rounds`) | `resume-mr` |
 
 The markers are HTML comments: invisible in the rendered MR, readable by every agent.
 Each skill recomputes the state from them before acting and refuses out-of-order steps

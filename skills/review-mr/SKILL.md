@@ -30,8 +30,10 @@ the platform's approval button: the verdict is the comment and the label.
 ## Step 1: Read the state and check the guards
 
 From the MR description, read `<!-- agent-workflow implementer=<tool> max-rounds=<max> -->`
-(default max 3). From the comments, collect the `<!-- agent-review ... -->` and
-`<!-- agent-response ... -->` markers. This review is round `r = number of reviews + 1`.
+(default max 3). From the comments, collect the `<!-- agent-review ... -->`,
+`<!-- agent-response ... -->` and `<!-- agent-resume max=<max> ... -->` markers; the
+latest `agent-resume` (a human's decision recorded by `/resume-mr`) overrides `max`.
+This review is round `r = number of reviews + 1`.
 
 Stop and tell the user why, without posting anything, if:
 
@@ -51,7 +53,9 @@ point of this loop is a second pair of eyes.
 2. **Spec:** the issue(s) referenced by `Closes #n` in the description, with comments.
 3. **Standards:** `AGENTS.md`, `CONTEXT.md`, ADRs in the touched area, `CONTRIBUTING.md`.
 4. **Diff:** round 1: `git diff origin/<target>...HEAD`. Round 2+: also read the previous
-   review and response, and `git diff <head from the previous review>..HEAD`.
+   review and its response(s) (a follow-up after a human decision adds a second), and `git diff <head from the previous review>..HEAD`.
+   A human decision in an `agent-resume` comment since the previous review is binding:
+   review against it (e.g. a finding moved out of scope is not raised again).
 5. Run the project's test suite once (as documented in `AGENTS.md`) and note the result.
 
 ## Step 3: Review
@@ -113,6 +117,6 @@ Omit empty sections. Then set the label:
 
 Switch back to the branch you started on. Tell the user the verdict and the next step:
 `/address-review <n>` in the implementer's agent, `/await-ci <n>` after an approve, or a
-human decision after `needs-human`.
+human decision after `needs-human`, which the human records with `/resume-mr <n>`.
 
 The two-axis review is based on `review` from mattpocock/skills (MIT); see [NOTICE.md](NOTICE.md).
