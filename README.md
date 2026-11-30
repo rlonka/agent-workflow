@@ -88,10 +88,14 @@ The hard stop is an account for the agents that isn't allowed to merge:
 
 - **GitHub:** a machine user with **Write** access whose token the agents' `gh` logs in
   with; a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
-  on `main` that requires 1 approval, with only you (repository admin) on the bypass list.
+  on `main` that requires 1 approval and enables *Restrict updates*, with only you
+  (repository admin) on the bypass list. The approval alone isn't enough: once you
+  approve, the machine user could still merge through the API; *Restrict updates* leaves
+  merging to the bypass list.
 - **GitLab:** a bot user with the **Developer** role; a
   [protected branch](https://docs.gitlab.com/user/project/repository/branches/protected/)
-  with *Allowed to merge: Maintainers*, plus
+  with *Allowed to merge: Maintainers* and *Allowed to push and merge: No one* (that
+  setting grants merging on its own, and a new rule defaults it to Maintainers), plus
   [approval rules](https://docs.gitlab.com/user/project/merge_requests/approvals/rules/).
 
 The cost is a second account and token to manage; in return, "merging stays with a
