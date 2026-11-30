@@ -67,8 +67,9 @@ Then remove the `needs-human` label.
 
 Tell the user the next step:
 
-- open findings to fix, or the latest review has no `agent-response` yet:
-  `/address-review <n>` in the implementer's agent;
-- a response exists and the next review round is due: `/review-mr <n>` in the reviewer's
-  agent;
+- the latest review has no `agent-response` yet, or the decision asks the implementer to
+  change something: `/address-review <n>` in the implementer's agent (it treats the
+  decision as binding and, if it already responded to this round, posts a follow-up);
+- the decision needs no code change (e.g. a finding moved out of scope) and the next
+  review round is due: `/review-mr <n>` in the reviewer's agent;
 - the reviewer approved and only CI is left: `/await-ci <n>`.

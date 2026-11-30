@@ -53,7 +53,7 @@ point of this loop is a second pair of eyes.
 2. **Spec:** the issue(s) referenced by `Closes #n` in the description, with comments.
 3. **Standards:** `AGENTS.md`, `CONTEXT.md`, ADRs in the touched area, `CONTRIBUTING.md`.
 4. **Diff:** round 1: `git diff origin/<target>...HEAD`. Round 2+: also read the previous
-   review and response, and `git diff <head from the previous review>..HEAD`.
+   review and its response(s) (a follow-up after a human decision adds a second), and `git diff <head from the previous review>..HEAD`.
    A human decision in an `agent-resume` comment since the previous review is binding:
    review against it (e.g. a finding moved out of scope is not raised again).
 5. Run the project's test suite once (as documented in `AGENTS.md`) and note the result.
