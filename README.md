@@ -95,7 +95,8 @@ The hard stop is an account for the agents that isn't allowed to merge:
 - **GitLab:** a bot user with the **Developer** role; a
   [protected branch](https://docs.gitlab.com/user/project/repository/branches/protected/)
   with *Allowed to merge: Maintainers* and *Allowed to push and merge: No one* (that
-  setting grants merging on its own, and a new rule defaults it to Maintainers), plus
+  setting grants merging on its own, so an existing rule that gives it to Developers
+  would let the bot merge), plus
   [approval rules](https://docs.gitlab.com/user/project/merge_requests/approvals/rules/).
 
 The cost is a second account and token to manage; in return, "merging stays with a
